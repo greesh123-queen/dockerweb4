@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('code') {
+            steps {
+                git 'https://github.com/greesh123-queen/dockerweb4.git'
+            }
+        }
+        stage('image creation'){
+            steps{
+                sh 'docker build -t dockimg .'
+                }
+            }
+            stage('registry'){
+                steps{
+                    script{
+                       // This step should not normally be used in your script. Consult the inline help for details.
+                            withDockerRegistry(credentialsId: 'b3065ddd-cfc2-4b89-8100-0cd1fddced96')  {
+                                sh 'docker tag dockimg masanamgreeshma/dockerepo:imgdock'
+                                sh 'docker push masanamgreeshma/dockerepo:imgdock'
+                        // some block
+                        }
+                    }
+                }
+            }
+            stage("deploy"){
+                steps{
+                    sh 'docker run -itd --name dockcont -p 1111:5000 masanamgreeshma/dockerepo:imgdock'
+                }
+            }
